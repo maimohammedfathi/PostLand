@@ -1,4 +1,3 @@
-﻿using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using PostLandApplication.Interfaces;
@@ -24,13 +23,21 @@ namespace PostLand.Infrastructure.UnitOfWork
 
         public async Task BeginTransactionAsync() => _transaction = await _postDbContext.Database.BeginTransactionAsync();
 
-        public void Commit() => _transaction.Commit();
+        public void Commit() => _transaction?.Commit();
 
-        public async Task CommitAsync() => await _transaction.CommitAsync();
+        public async Task CommitAsync()
+        {
+            if (_transaction != null)
+                await _transaction.CommitAsync();
+        }
 
-        public void RollBack() => _transaction.Rollback();
+        public void RollBack() => _transaction?.Rollback();
 
-        public async Task RollBackAsync() => await _transaction.RollbackAsync();
+        public async Task RollBackAsync()
+        {
+            if (_transaction != null)
+                await _transaction.RollbackAsync();
+        }
         #endregion
 
         #region SaveChanges

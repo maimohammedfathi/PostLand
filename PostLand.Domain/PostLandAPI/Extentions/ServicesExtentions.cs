@@ -15,7 +15,6 @@ namespace PostLandAPI.Extentions
             service.AddScoped(typeof(IUnitOfWork), typeof(UnitOfWork));
             service.AddScoped(typeof(IGRepository<>), typeof(BaseRepository<>));
             service.AddScoped<IPostRepository, PostRepository>();
-            service.AddAutoMapper(typeof(ApplicationLayer));
             service.AddMediatR(config => config.RegisterServicesFromAssemblyContaining(typeof(ApplicationLayer)));
             service.AddHttpContextAccessor();
             service.AddTransient<IHttpContextAccessor, HttpContextAccessor>();

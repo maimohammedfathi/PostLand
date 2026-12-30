@@ -1,52 +1,44 @@
-﻿using AutoMapper;
+using PostLandApplication.Mappings;
+using FluentValidation;
 using MediatR;
 using PostLand.Domain;
 using PostLandApplication.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PostLandApplication.Features.Posts.Commands.CreatePost
 {
     public class CreatePostCommandHandler : IRequestHandler<CreatePostCommand, Guid>
     {
         private readonly IPostRepository _postRepository;
+        private readonly IGRepository<Category> _categoryRepository;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IMapper _mapper;
 
-        public CreatePostCommandHandler(IPostRepository postRepository, IMapper mapper, IUnitOfWork unitOfWork)
+        public CreatePostCommandHandler(IPostRepository postRepository, IGRepository<Category> categoryRepository, IUnitOfWork unitOfWork)
         {
             _postRepository = postRepository;
-            _mapper = mapper;
-            _unitOfWork=unitOfWork;
+            _categoryRepository = categoryRepository;
+            _unitOfWork = unitOfWork;
         }
+
         public async Task<Guid> Handle(CreatePostCommand request, CancellationToken cancellationToken)
         {
+            await new CreateCommandValidator().ValidateAndThrowAsync(request, cancellationToken);
+
+            if (await _categoryRepository.GetByIdAsync(request.CategoryId) == null)
+                throw new ValidationException($"Category '{request.CategoryId}' does not exist.");
+
             try
             {
-                Post post = _mapper.Map<Post>(request);
-
-                CreateCommandValidator validator = new CreateCommandValidator();
-                var result = await validator.ValidateAsync(request);
-
-                if (result.Errors.Any())
-                {
-                    throw new Exception("Post is not valid");
-                }
-
+                Post post = request.ToPost();
                 post = await _postRepository.AddAsync(post);
 
                 await _unitOfWork.SaveChangesAsync();
-
-                _unitOfWork.Commit();
+                await _unitOfWork.CommitAsync();
 
                 return post.Id;
             }
             catch (Exception)
             {
-                _unitOfWork.RollBack();
+                await _unitOfWork.RollBackAsync();
                 throw;
             }
         }

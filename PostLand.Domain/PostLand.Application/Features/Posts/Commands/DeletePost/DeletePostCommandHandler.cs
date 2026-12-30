@@ -1,10 +1,6 @@
-﻿using MediatR;
+using MediatR;
+using PostLandApplication.Exceptions;
 using PostLandApplication.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PostLandApplication.Features.Posts.Commands.DeletePost
 {
@@ -15,30 +11,26 @@ namespace PostLandApplication.Features.Posts.Commands.DeletePost
 
         public DeletePostCommandHandler(IPostRepository postRepository, IUnitOfWork unitOfWork)
         {
-            _postRepository=postRepository;
-            _unitOfWork=unitOfWork;
+            _postRepository = postRepository;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task Handle(DeletePostCommand request, CancellationToken cancellationToken)
         {
+            var post = await _postRepository.GetByIdAsync(request.PostId)
+                ?? throw new NotFoundException("Post", request.PostId);
+
             try
             {
-                var post = await _postRepository.GetByIdAsync(request.PostId);
-                if (post == null)
-                {
-                    throw new Exception("The post ID is notValid");
-                }
                 await _postRepository.DeleteAsync(post);
+
                 await _unitOfWork.SaveChangesAsync();
-                _unitOfWork.Commit();
-                return;
+                await _unitOfWork.CommitAsync();
             }
             catch (Exception)
             {
-                _unitOfWork.RollBack();
+                await _unitOfWork.RollBackAsync();
                 throw;
-
-
             }
         }
     }

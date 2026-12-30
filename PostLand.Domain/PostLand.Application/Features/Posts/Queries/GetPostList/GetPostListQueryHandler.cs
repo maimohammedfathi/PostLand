@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using PostLandApplication.Mappings;
 using MediatR;
 using PostLandApplication.Interfaces;
 using System;
@@ -12,18 +12,16 @@ namespace PostLandApplication.Features.Posts.Queries.GetPostList
     public class GetPostListQueryHandler : IRequestHandler<GetPostListQuery, List<GetPostListViewModel>>
     {
         private readonly IPostRepository _postRepository;
-        private readonly IMapper _mapper;
 
-        public GetPostListQueryHandler(IPostRepository postRepository, IMapper mapper)
+        public GetPostListQueryHandler(IPostRepository postRepository)
         {
             _postRepository=postRepository;
-            _mapper=mapper;
         }
 
         public async Task<List<GetPostListViewModel>> Handle(GetPostListQuery request, CancellationToken cancellationToken)
         {
             var allPost = await _postRepository.GetAllPostsAsync(true);
-            return _mapper.Map<List<GetPostListViewModel>>(allPost);
+            return allPost.Select(post => post.ToListViewModel()).ToList();
         }
     }
 }

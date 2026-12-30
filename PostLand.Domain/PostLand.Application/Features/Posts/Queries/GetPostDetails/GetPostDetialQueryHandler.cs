@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using PostLandApplication.Mappings;
 using MediatR;
 using PostLandApplication.Interfaces;
 
@@ -7,18 +7,17 @@ namespace PostLandApplication.Features.Posts.Queries.GetPostDetails
     public class GetPostDetailQueryHandler : IRequestHandler<GetPostDetailsQuery, GetPostDetialViewModel>
     {
         private readonly IPostRepository _postRepository;
-        private readonly IMapper _mapper;
 
-        public GetPostDetailQueryHandler(IPostRepository postRepository, IMapper mapper)
+        public GetPostDetailQueryHandler(IPostRepository postRepository)
         {
             _postRepository = postRepository;
-            _mapper = mapper;
         }
         public async Task<GetPostDetialViewModel> Handle(GetPostDetailsQuery request, CancellationToken cancellationToken)
         {
-            var Post = await _postRepository.GetPostByIdAsync(request.PostId, true);
+            var Post = await _postRepository.GetPostByIdAsync(request.PostId, true)
+                ?? throw new PostLandApplication.Exceptions.NotFoundException("Post", request.PostId);
 
-            return _mapper.Map<GetPostDetialViewModel>(Post);
+            return Post.ToDetailViewModel();
         }
     }
 }

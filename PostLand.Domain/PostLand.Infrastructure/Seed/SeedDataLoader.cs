@@ -1,13 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using PostLand.Domain;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http.Json;
-using System.Text;
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 
 namespace PostLandInfrastructure.Seed
 {
@@ -15,27 +8,14 @@ namespace PostLandInfrastructure.Seed
     {
         public static void SeedData(this ModelBuilder modelBuilder)
         {
-            var jsonPath = @"D:\PostLand\PostLandAPI\Seed\SeedData.json";
+            // SeedData.json is embedded in the assembly, so it is found on any machine.
+            using var stream = typeof(SeedDataLoader).Assembly.GetManifestResourceStream("SeedData.json")
+                ?? throw new InvalidOperationException("The embedded SeedData.json file was not found.");
+            using var reader = new StreamReader(stream);
+            var seedData = JsonConvert.DeserializeObject<SeedData>(reader.ReadToEnd());
 
-            if (File.Exists(jsonPath))
-            {
-                var json = File.ReadAllText(jsonPath);
-                var seedData = JsonConvert.DeserializeObject<SeedData>(json);
-                // Seed Categories
-                modelBuilder.Entity<Category>().HasData(seedData.Categories);
-
-                // Seed Posts
-                modelBuilder.Entity<Post>().HasData(seedData.Posts);
-            }
-            else
-            {
-                Console.WriteLine($"File not found: {jsonPath}");
-            }
-
-
-            
-
-            
+            modelBuilder.Entity<Category>().HasData(seedData.Categories);
+            modelBuilder.Entity<Post>().HasData(seedData.Posts);
         }
     }
 }

@@ -1,35 +1,48 @@
-﻿using AutoMapper;
+using PostLandApplication.Mappings;
+using FluentValidation;
 using MediatR;
 using PostLand.Domain;
+using PostLandApplication.Exceptions;
 using PostLandApplication.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PostLandApplication.Features.Posts.Commands.UpdatePost
 {
     public class UpdatePostCommandHandler : IRequestHandler<UpdatePostCommand>
     {
-        private readonly IGRepository<Post> _postReposirtory;
-        private readonly IMapper _mapper;
+        private readonly IPostRepository _postRepository;
+        private readonly IGRepository<Category> _categoryRepository;
         private readonly IUnitOfWork _unitOfWork;
 
-        public UpdatePostCommandHandler(IGRepository<Post> postReposirtory, IMapper mapper, IUnitOfWork unitOfWork)
+        public UpdatePostCommandHandler(IPostRepository postRepository, IGRepository<Category> categoryRepository, IUnitOfWork unitOfWork)
         {
-            _postReposirtory=postReposirtory;
-            _mapper=mapper;
-            _unitOfWork = unitOfWork; 
+            _postRepository = postRepository;
+            _categoryRepository = categoryRepository;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task Handle(UpdatePostCommand request, CancellationToken cancellationToken)
         {
-            Post post = _mapper.Map<Post>(request);
-            await _postReposirtory.UpdateAsync(post);
-            await _unitOfWork.SaveChangesAsync();
-            _unitOfWork.Commit();
-            return;
+            await new UpdateCommandValidator().ValidateAndThrowAsync(request, cancellationToken);
+
+            var post = await _postRepository.GetByIdAsync(request.Id)
+                ?? throw new NotFoundException("Post", request.Id);
+
+            if (await _categoryRepository.GetByIdAsync(request.CategoryId) == null)
+                throw new ValidationException($"Category '{request.CategoryId}' does not exist.");
+
+            try
+            {
+                request.ApplyTo(post);
+                await _postRepository.UpdateAsync(post);
+
+                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception)
+            {
+                await _unitOfWork.RollBackAsync();
+                throw;
+            }
         }
     }
 }

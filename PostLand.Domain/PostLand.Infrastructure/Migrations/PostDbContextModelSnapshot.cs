@@ -17,10 +17,10 @@ namespace PostLandInfrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.26")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("PostLand.Domain.Category", b =>
                 {
@@ -40,6 +40,11 @@ namespace PostLandInfrastructure.Migrations
                         {
                             Id = new Guid("b0788d2f-8003-43c1-92a4-edc76a7c5dde"),
                             Name = "Technology"
+                        },
+                        new
+                        {
+                            Id = new Guid("6313179f-7837-473a-a4d5-a5571b43e6a6"),
+                            Name = "Action"
                         });
                 });
 
@@ -55,7 +60,7 @@ namespace PostLandInfrastructure.Migrations
                     b.Property<string>("Content")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ImagUrl")
+                    b.Property<string>("ImageUrl")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Title")
@@ -70,10 +75,10 @@ namespace PostLandInfrastructure.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("6313179f-7837-473a-a4d5-a5571b43e6a6"),
+                            Id = new Guid("a1a6a7e2-3c2f-4a94-b72c-9d46818a6f10"),
                             CategoryId = new Guid("b0788d2f-8003-43c1-92a4-edc76a7c5dde"),
-                            Content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat",
-                            ImagUrl = "https://api.khalidessaadani.com/uploads/articles_bg.jpg",
+                            Content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
+                            ImageUrl = "https://api.khalidessaadani.com/uploads/articles_bg.jpg",
                             Title = "Introduction to CQRS and Mediator Patterns"
                         });
                 });
